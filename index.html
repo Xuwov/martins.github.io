@@ -16,6 +16,7 @@
 			flex-direction: column;
 			justify-content: center;
 			align-items: center;
+			gap: 24px;
 			padding: 24px;
 			font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 			background-color: #07070c;
@@ -45,6 +46,14 @@
 			animation: rgbText 1.2s linear infinite, neonFlicker 0.35s infinite;
 		}
 
+		h2 {
+			margin: 0 0 16px;
+			font-size: 1.5rem;
+			letter-spacing: 1.5px;
+			text-transform: uppercase;
+			animation: rgbText 1.2s linear infinite;
+		}
+
 		p {
 			font-size: 1.12rem;
 			line-height: 1.7;
@@ -69,6 +78,105 @@
 
 		.btn-link:hover {
 			transform: scale(1.06);
+		}
+
+		.comment-form {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+			margin-bottom: 24px;
+		}
+
+		.comment-form input,
+		.comment-form textarea {
+			width: 100%;
+			padding: 12px 14px;
+			border-radius: 10px;
+			border: 2px solid rgba(0, 255, 213, 0.5);
+			background: rgba(20, 20, 35, 0.9);
+			color: #ffffff;
+			font-family: inherit;
+			font-size: 1rem;
+			outline: none;
+		}
+
+		.comment-form input:focus,
+		.comment-form textarea:focus {
+			border-color: #00ffd5;
+			box-shadow: 0 0 12px rgba(0, 255, 213, 0.45);
+		}
+
+		.comment-form textarea {
+			min-height: 90px;
+			resize: vertical;
+		}
+
+		.submit-btn {
+			align-self: flex-start;
+			padding: 12px 24px;
+			border: none;
+			border-radius: 12px;
+			font-weight: 700;
+			font-size: 1rem;
+			cursor: pointer;
+			color: #090910;
+			background: #00ffd5;
+			box-shadow: 0 0 16px rgba(0, 255, 213, 0.6);
+			transition: transform 0.15s ease, opacity 0.15s ease;
+		}
+
+		.submit-btn:hover:not(:disabled) {
+			transform: scale(1.04);
+		}
+
+		.submit-btn:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		.status-msg {
+			font-size: 0.95rem;
+			min-height: 1.2em;
+			color: #ffe600;
+		}
+
+		.comments-list {
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+		}
+
+		.comment-item {
+			padding: 14px 16px;
+			border-radius: 12px;
+			background: rgba(22, 22, 38, 0.9);
+			border-left: 4px solid #05d9e8;
+		}
+
+		.comment-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: 12px;
+			margin-bottom: 6px;
+		}
+
+		.comment-author {
+			font-weight: 700;
+			color: #05d9e8;
+		}
+
+		.comment-time {
+			font-size: 0.85rem;
+			color: #b8bfd9;
+		}
+
+		.comment-body {
+			margin: 0;
+			font-size: 1rem;
+			line-height: 1.5;
+			white-space: pre-wrap;
+			word-break: break-word;
 		}
 
 		@keyframes rgbBg {
@@ -124,8 +232,170 @@
 <body>
 	<div class="card">
 		<h1>MARTINS.com</h1>
-		<p>Martins is very cool guy who likes to wear blue hoodie and black JEANS. He also is a big fan of footballs and his favourite celebrity is Cristiano Ronaldo. I will update this site to add comments.
+		<p>Martins is very cool guy who likes to wear blue hoodie and black JEANS. He also is a big fan of footballs and his favourite celebrity is Cristiano Ronaldo. Leave a comment below for Martins!</p>
 		<a class="btn-link" href="martins.com">Hot photos of martins</a>
 	</div>
+
+	<div class="card">
+		<h2>Comments</h2>
+
+		<form id="comment-form" class="comment-form">
+			<input
+				type="text"
+				id="comment-name"
+				name="name"
+				placeholder="Your name"
+				maxlength="40"
+				required
+			>
+			<textarea
+				id="comment-message"
+				name="message"
+				placeholder="Write a comment for Martins..."
+				maxlength="500"
+				required
+			></textarea>
+			<button type="submit" id="comment-submit" class="submit-btn">Post Comment</button>
+			<div id="comment-status" class="status-msg" aria-live="polite"></div>
+		</form>
+
+		<div id="comments-list" class="comments-list">
+			<p class="comment-body">Loading comments...</p>
+		</div>
+	</div>
+
+	<script type="module">
+		import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+		import {
+			getFirestore,
+			collection,
+			addDoc,
+			query,
+			orderBy,
+			limit,
+			onSnapshot,
+			serverTimestamp
+		} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+		const firebaseConfig = {
+			apiKey: "AIzaSyBw69xyDu7BKGull8aeNEQXSaMpFHL-qSs",
+			authDomain: "vowuxsite.firebaseapp.com",
+			databaseURL: "https://vowuxsite-default-rtdb.europe-west1.firebasedatabase.app",
+			projectId: "vowuxsite",
+			storageBucket: "vowuxsite.firebasestorage.app",
+			messagingSenderId: "63118944791",
+			appId: "1:63118944791:web:f475f2a012297e1ac84a52",
+			measurementId: "G-4CKFL03N2S"
+		};
+
+		const app = initializeApp(firebaseConfig);
+		const db = getFirestore(app);
+		const commentsCol = collection(db, 'comments');
+
+		const form = document.getElementById('comment-form');
+		const nameInput = document.getElementById('comment-name');
+		const messageInput = document.getElementById('comment-message');
+		const submitBtn = document.getElementById('comment-submit');
+		const statusEl = document.getElementById('comment-status');
+		const commentsList = document.getElementById('comments-list');
+
+		function formatTimestamp(ts) {
+			if (!ts || typeof ts.toDate !== 'function') {
+				return 'Just now';
+			}
+			return ts.toDate().toLocaleString([], {
+				dateStyle: 'medium',
+				timeStyle: 'short'
+			});
+		}
+
+		function renderComments(snapshot) {
+			commentsList.textContent = '';
+
+			if (snapshot.empty) {
+				const emptyMsg = document.createElement('p');
+				emptyMsg.className = 'comment-body';
+				emptyMsg.textContent = 'No comments yet. Be the first to hype up Martins!';
+				commentsList.appendChild(emptyMsg);
+				return;
+			}
+
+			snapshot.forEach((docSnap) => {
+				const data = docSnap.data();
+
+				const item = document.createElement('div');
+				item.className = 'comment-item';
+
+				const header = document.createElement('div');
+				header.className = 'comment-header';
+
+				const author = document.createElement('span');
+				author.className = 'comment-author';
+				author.textContent = data.name || 'Anonymous';
+
+				const time = document.createElement('span');
+				time.className = 'comment-time';
+				time.textContent = formatTimestamp(data.createdAt);
+
+				const body = document.createElement('p');
+				body.className = 'comment-body';
+				body.textContent = data.message || '';
+
+				header.appendChild(author);
+				header.appendChild(time);
+				item.appendChild(header);
+				item.appendChild(body);
+				commentsList.appendChild(item);
+			});
+		}
+
+		const commentsQuery = query(commentsCol, orderBy('createdAt', 'desc'), limit(50));
+
+		onSnapshot(
+			commentsQuery,
+			(snapshot) => {
+				renderComments(snapshot);
+			},
+			(error) => {
+				console.error('Error loading comments:', error);
+				commentsList.textContent = '';
+				const errMsg = document.createElement('p');
+				errMsg.className = 'comment-body';
+				errMsg.textContent = 'Could not load comments. Make sure Cloud Firestore is enabled and your rules allow reads.';
+				commentsList.appendChild(errMsg);
+			}
+		);
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+
+			const name = nameInput.value.trim();
+			const message = messageInput.value.trim();
+
+			if (!name || !message) {
+				statusEl.textContent = 'Please enter both your name and a comment.';
+				return;
+			}
+
+			submitBtn.disabled = true;
+			statusEl.textContent = 'Posting...';
+
+			try {
+				await addDoc(commentsCol, {
+					name,
+					message,
+					createdAt: serverTimestamp()
+				});
+
+				messageInput.value = '';
+				statusEl.textContent = 'Comment posted!';
+			} catch (error) {
+				console.error('Error adding comment:', error);
+				statusEl.textContent = 'Failed to post comment. Check your Firestore rules.';
+			} finally {
+				submitBtn.disabled = false;
+			}
+		});
+	</script>
 </body>
 </html>
