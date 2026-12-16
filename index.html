@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Martins — RGB Edition</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			padding: 24px;
+			font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+			background-color: #07070c;
+			color: #ffffff;
+			overflow-x: hidden;
+			animation: rgbBg 2.4s linear infinite;
+		}
+
+		.card {
+			position: relative;
+			max-width: 720px;
+			width: 100%;
+			padding: 36px;
+			border-radius: 20px;
+			background: rgba(12, 12, 20, 0.88);
+			border: 3px solid #ff0055;
+			box-shadow: 0 0 25px #ff0055, 0 0 60px rgba(0, 255, 255, 0.35);
+			animation: rgbBorder 1.8s linear infinite, strobePulse 0.45s steps(2, end) infinite;
+		}
+
+		h1 {
+			margin-top: 0;
+			font-size: clamp(2.2rem, 6vw, 4rem);
+			text-align: center;
+			letter-spacing: 3px;
+			text-transform: uppercase;
+			animation: rgbText 1.2s linear infinite, neonFlicker 0.35s infinite;
+		}
+
+		p {
+			font-size: 1.12rem;
+			line-height: 1.7;
+			color: #f4f6ff;
+			text-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+		}
+
+		.btn-link {
+			display: inline-block;
+			margin-top: 20px;
+			padding: 14px 28px;
+			border-radius: 12px;
+			font-weight: 700;
+			font-size: 1.05rem;
+			text-decoration: none;
+			color: #090910;
+			background: #00ffff;
+			box-shadow: 0 0 18px #00ffff, 0 0 38px #ff00ff;
+			transition: transform 0.15s ease;
+			animation: rgbButton 1s linear infinite, fastBlink 0.3s steps(2, end) infinite;
+		}
+
+		.btn-link:hover {
+			transform: scale(1.06);
+		}
+
+		@keyframes rgbBg {
+			0%   { background-color: #160518; }
+			25%  { background-color: #05181c; }
+			50%  { background-color: #181505; }
+			75%  { background-color: #0d051d; }
+			100% { background-color: #160518; }
+		}
+
+		@keyframes rgbBorder {
+			0%   { border-color: #ff004c; box-shadow: 0 0 25px #ff004c, inset 0 0 15px rgba(255, 0, 76, 0.35); }
+			33%  { border-color: #00ff88; box-shadow: 0 0 25px #00ff88, inset 0 0 15px rgba(0, 255, 136, 0.35); }
+			66%  { border-color: #00c8ff; box-shadow: 0 0 25px #00c8ff, inset 0 0 15px rgba(0, 200, 255, 0.35); }
+			100% { border-color: #ff004c; box-shadow: 0 0 25px #ff004c, inset 0 0 15px rgba(255, 0, 76, 0.35); }
+		}
+
+		@keyframes rgbText {
+			0%   { color: #ff2a6d; text-shadow: 0 0 12px #ff2a6d, 0 0 28px #ff2a6d; }
+			25%  { color: #05d9e8; text-shadow: 0 0 12px #05d9e8, 0 0 28px #05d9e8; }
+			50%  { color: #ffe600; text-shadow: 0 0 12px #ffe600, 0 0 28px #ffe600; }
+			75%  { color: #b84dff; text-shadow: 0 0 12px #b84dff, 0 0 28px #b84dff; }
+			100% { color: #ff2a6d; text-shadow: 0 0 12px #ff2a6d, 0 0 28px #ff2a6d; }
+		}
+
+		@keyframes rgbButton {
+			0%   { background-color: #ff007f; box-shadow: 0 0 20px #ff007f; }
+			33%  { background-color: #00ffd5; box-shadow: 0 0 20px #00ffd5; }
+			66%  { background-color: #ffdd00; box-shadow: 0 0 20px #ffdd00; }
+			100% { background-color: #ff007f; box-shadow: 0 0 20px #ff007f; }
+		}
+
+		@keyframes strobePulse {
+			0%   { filter: brightness(1); }
+			50%  { filter: brightness(1.22); }
+			100% { filter: brightness(1); }
+		}
+
+		@keyframes neonFlicker {
+			0%, 100% { opacity: 1; }
+			48%      { opacity: 0.72; }
+			52%      { opacity: 1; }
+			78%      { opacity: 0.82; }
+		}
+
+		@keyframes fastBlink {
+			0%   { opacity: 1; }
+			50%  { opacity: 0.55; }
+			100% { opacity: 1; }
+		}
+	</style>
+</head>
+<body>
+	<div class="card">
+		<h1>MARTINS.com</h1>
+		<p>Martin Madrazo is a main character appearing in Grand Theft Auto V and Grand Theft Auto Online.
+
+The head of his own Mexican-American drug Cartel, Madrazo is a powerful and wealthy legitimate businessman settled in Los Santos with his wife, Patricia, and their son, Miguel. During the events of Grand Theft Auto V, he forcefully hires co-protagonist Michael De Santa following an incident that cost him millions of dollars.</p>
+		<a class="btn-link" href="martins.com">Hot photos of martins</a>
+	</div>
+</body>
+</html>
